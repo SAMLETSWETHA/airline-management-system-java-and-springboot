@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FlyAir - Premium Airline Management System</title>
+    
+    <!-- Google Fonts: Outfit & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Styling stylesheet -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- Notification Toast -->
+    <div id="toast" class="toast hidden"></div>
+
+    <!-- Navigation Header -->
+    <header class="header">
+        <div class="container nav-container">
+            <a href="#" class="logo" id="nav-brand">
+                <i class="fa-solid fa-plane-departure logo-icon"></i>
+                <span>Fly<span class="logo-accent">Air</span></span>
+            </a>
+            
+            <nav class="nav">
+                <a href="#" class="nav-link active" id="nav-home"><i class="fa-solid fa-house"></i> Home</a>
+                <a href="#" class="nav-link" id="nav-flights"><i class="fa-solid fa-plane"></i> Search Flights</a>
+                
+                <!-- Dynamic Auth Options -->
+                <div id="auth-nav-guest" class="nav-auth">
+                    <button class="btn btn-secondary btn-sm" id="btn-login-modal">Log In</button>
+                    <button class="btn btn-primary btn-sm" id="btn-register-modal">Sign Up</button>
+                </div>
+                
+                <div id="auth-nav-user" class="nav-auth hidden">
+                    <a href="#" class="nav-link" id="nav-history"><i class="fa-solid fa-ticket"></i> Bookings</a>
+                    <a href="#" class="nav-link" id="nav-profile"><i class="fa-solid fa-circle-user"></i> Profile</a>
+                    <button class="btn btn-outline-danger btn-sm" id="btn-logout"><i class="fa-solid fa-right-from-bracket"></i></button>
+                </div>
+
+                <div id="auth-nav-admin" class="nav-auth hidden">
+                    <a href="#" class="nav-link" id="nav-admin-dashboard"><i class="fa-solid fa-gauge"></i> Admin Panel</a>
+                    <button class="btn btn-outline-danger btn-sm" id="btn-admin-logout"><i class="fa-solid fa-right-from-bracket"></i></button>
+                </div>
+            </nav>
+        </div>
+    </header>
+
+    <!-- MAIN VIEW CONTAINER -->
+    <main class="main-container">
+        
+        <!-- SECTION 1: Home/Landing Section -->
+        <section id="view-home" class="view-section container">
+            <div class="hero">
+                <div class="hero-content">
+                    <span class="hero-tag">Welcome to the Future of Flight</span>
+                    <h1 class="hero-title">Experience Seamless Travel & Smart Booking</h1>
+                    <p class="hero-desc">Discover global destinations, enjoy auto-adjacent seat allocations for families, dynamic algorithmic schedules, and a premium travel experience tailored for you.</p>
+                    <div class="hero-actions">
+                        <button class="btn btn-primary btn-lg" id="btn-hero-search">Search Flights <i class="fa-solid fa-arrow-right"></i></button>
+                        <button class="btn btn-secondary btn-lg" id="btn-hero-admin">Admin Portal <i class="fa-solid fa-lock"></i></button>
+                    </div>
+                </div>
+                
+                <div class="hero-stats">
+                    <div class="stat-card">
+                        <h3 class="stat-num">99.8%</h3>
+                        <p class="stat-label">On-Time Performance</p>
+                    </div>
+                    <div class="stat-card">
+                        <h3 class="stat-num">24/7</h3>
+                        <p class="stat-label">Customer Support</p>
+                    </div>
+                    <div class="stat-card">
+                        <h3 class="stat-num">120+</h3>
+                        <p class="stat-label">Global Destinations</p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Quick Flight Search Widget -->
+            <div class="search-widget glass">
+                <h2 class="widget-title"><i class="fa-solid fa-magnifying-glass"></i> Quick Search Flights</h2>
+                <div class="search-form-grid">
+                    <div class="form-group">
+                        <label><i class="fa-solid fa-plane-departure"></i> Origin City</label>
+                        <input type="text" id="quick-source" placeholder="e.g. London, Dubai">
+                    </div>
+                    <div class="form-group">
+                        <label><i class="fa-solid fa-plane-arrival"></i> Destination City</label>
+                        <input type="text" id="quick-destination" placeholder="e.g. Mumbai, New York">
+                    </div>
+                    <div class="form-group">
+                        <label><i class="fa-solid fa-arrow-down-up-lock"></i> Algorithm Sort (In-Memory DSA)</label>
+                        <select id="quick-sort">
+                            <option value="">Default (Flight Number)</option>
+                            <option value="price">Lowest Price (MergeSort)</option>
+                            <option value="departure">Earliest Time (MergeSort)</option>
+                        </select>
+                    </div>
+                    <div class="form-group btn-container">
+                        <button class="btn btn-primary btn-block" id="btn-quick-search">Search Now</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 2: Search & Flight Listing Section -->
+        <section id="view-flights" class="view-section container hidden">
+            <div class="section-header">
+                <div>
+                    <span class="section-tag">Schedules & Fares</span>
+                    <h2 class="section-title">Available Flights</h2>
+                </div>
+                <div class="sort-wrapper">
+                    <label>Sort flights dynamically (DSA):</label>
+                    <select id="flights-sort-select" class="form-control">
+                        <option value="">Default</option>
+                        <option value="price">Price (Ascending - MergeSort)</option>
+                        <option value="departure">Departure Time (MergeSort)</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Detailed Search Filters -->
+            <div class="search-filters glass mb-4">
+                <div class="filter-grid">
+                    <input type="text" id="filter-source" class="form-control" placeholder="Origin City">
+                    <input type="text" id="filter-dest" class="form-control" placeholder="Destination City">
+                    <button class="btn btn-primary" id="btn-apply-filters"><i class="fa-solid fa-filter"></i> Search</button>
+                    <button class="btn btn-secondary" id="btn-reset-filters">Reset</button>
+                </div>
+            </div>
+
+            <!-- Flight Cards Grid -->
+            <div id="flights-grid" class="cards-grid">
+                <!-- Flight cards dynamically loaded here -->
+            </div>
+        </section>
+
+        <!-- SECTION 3: Booking History / Tickets -->
+        <section id="view-history" class="view-section container hidden">
+            <div class="section-header">
+                <div>
+                    <span class="section-tag">Travel Records</span>
+                    <h2 class="section-title">Your Booking History</h2>
+                </div>
+            </div>
+
+            <div id="history-list" class="history-grid">
+                <!-- Bookings loaded here -->
+            </div>
+        </section>
+
+        <!-- SECTION 4: Customer Profile View -->
+        <section id="view-profile" class="view-section container hidden">
+            <div class="profile-container glass">
+                <div class="profile-sidebar">
+                    <div class="profile-avatar">
+                        <i class="fa-solid fa-user-tie"></i>
+                    </div>
+                    <h3 id="profile-card-username" class="profile-name">Username</h3>
+                    <p id="profile-card-role" class="profile-role">ROLE_USER</p>
+                    <p class="profile-joined">Member since: <span id="profile-card-joined">...</span></p>
+                </div>
+                
+                <div class="profile-content">
+                    <h2 class="section-title mb-4">Edit Profile Particulars</h2>
+                    <form id="form-edit-profile">
+                        <div class="form-row">
+                            <div class="form-group col-md-6">
+                                <label>Email Address</label>
+                                <input type="email" id="edit-email" class="form-control" required>
+                            </div>
+                            <div class="form-group col-md-6">
+                                <label>Phone Number</label>
+                                <input type="text" id="edit-phone" class="form-control" required>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>Update Password (Leave blank to keep current)</label>
+                            <input type="password" id="edit-password" class="form-control" pattern="^(?=.*[A-Z])(?=.*\d).{8,}$" placeholder="Min 8 chars, 1 uppercase letter, 1 number">
+                        </div>
+                        <button type="submit" class="btn btn-primary mt-3">Save Modifications</button>
+                    </form>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 5: Admin Panel -->
+        <section id="view-admin" class="view-section container hidden">
+            <div class="section-header">
+                <div>
+                    <span class="section-tag">System Administration</span>
+                    <h2 class="section-title">Admin Dashboard</h2>
+                </div>
+                <div class="tab-actions">
+                    <button class="btn btn-primary" id="btn-admin-add-flight-modal"><i class="fa-solid fa-plus"></i> Add Flight</button>
+                </div>
+            </div>
+
+            <div class="admin-tab-nav mb-4">
+                <button class="admin-tab-btn active" id="tab-btn-flights">Manage Flights</button>
+                <button class="admin-tab-btn" id="tab-btn-bookings">All Bookings</button>
+                <button class="admin-tab-btn" id="tab-btn-passengers">Passenger Roster</button>
+            </div>
+
+            <!-- Tab 5a: Manage Flights -->
+            <div id="admin-tab-flights" class="admin-tab-content">
+                <div class="table-responsive glass">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>Flight No</th>
+                                <th>Airline</th>
+                                <th>Route</th>
+                                <th>Departure</th>
+                                <th>Arrival</th>
+                                <th>Seats</th>
+                                <th>Price</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="admin-flights-table-body">
+                            <!-- Dynamic flights table -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Tab 5b: Manage Bookings -->
+            <div id="admin-tab-bookings" class="admin-tab-content hidden">
+                <div class="table-responsive glass">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>Booking ID</th>
+                                <th>Customer</th>
+                                <th>Flight No</th>
+                                <th>Date</th>
+                                <th>Seats</th>
+                                <th>Total Price</th>
+                                <th>Status</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="admin-bookings-table-body">
+                            <!-- Dynamic bookings table -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Tab 5c: Passenger Roster -->
+            <div id="admin-tab-passengers" class="admin-tab-content hidden">
+                <div class="table-responsive glass">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>Passenger Name</th>
+                                <th>Age</th>
+                                <th>Gender</th>
+                                <th>Passport Number</th>
+                            </tr>
+                        </thead>
+                        <tbody id="admin-passengers-table-body">
+                            <!-- Dynamic passengers table -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- MODAL 1: Login Modal -->
+    <div id="modal-login" class="modal hidden">
+        <div class="modal-content glass">
+            <span class="modal-close" id="close-login-modal">&times;</span>
+            <h2 class="modal-title"><i class="fa-solid fa-lock-open"></i> Access Your Account</h2>
+            <form id="form-login">
+                <div class="form-group">
+                    <label>Username</label>
+                    <input type="text" id="login-username" class="form-control" required placeholder="Enter username">
+                </div>
+                <div class="form-group">
+                    <label>Password</label>
+                    <input type="password" id="login-password" class="form-control" required placeholder="Enter password">
+                </div>
+                <div class="form-group">
+                    <label>Access Role Type</label>
+                    <select id="login-role" class="form-control">
+                        <option value="user">Customer Account</option>
+                        <option value="admin">Platform Administrator</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn btn-primary btn-block mt-4">Confirm Login</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL 2: Register Modal -->
+    <div id="modal-register" class="modal hidden">
+        <div class="modal-content glass">
+            <span class="modal-close" id="close-register-modal">&times;</span>
+            <h2 class="modal-title"><i class="fa-solid fa-user-plus"></i> Create Customer Profile</h2>
+            <form id="form-register">
+                <div class="form-group">
+                    <label>Username</label>
+                    <input type="text" id="reg-username" class="form-control" required minlength="3" placeholder="Choose unique username">
+                </div>
+                <div class="form-group">
+                    <label>Email Address</label>
+                    <input type="email" id="reg-email" class="form-control" required placeholder="e.g. name@example.com">
+                </div>
+                <div class="form-group">
+                    <label>Phone Number</label>
+                    <input type="text" id="reg-phone" class="form-control" required placeholder="e.g. +1-555-0100">
+                </div>
+                <div class="form-group">
+                    <label>Password</label>
+                    <input type="password" id="reg-password" class="form-control" required minlength="8" pattern="^(?=.*[A-Z])(?=.*\d).{8,}$" placeholder="Min 8 chars, 1 uppercase letter, 1 number">
+                </div>
+                <button type="submit" class="btn btn-primary btn-block mt-4">Create Account</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL 3: Book Ticket Modal (Dynamic Passengers Entry) -->
+    <div id="modal-book" class="modal hidden">
+        <div class="modal-content glass modal-lg">
+            <span class="modal-close" id="close-book-modal">&times;</span>
+            <h2 class="modal-title"><i class="fa-solid fa-file-invoice-dollar"></i> Book Flight Ticket</h2>
+            
+            <div class="booking-flight-summary mb-3 p-3 glass">
+                <p><strong>Route:</strong> <span id="book-flight-route">...</span></p>
+                <p><strong>Timing:</strong> <span id="book-flight-time">...</span></p>
+                <p><strong>Price:</strong> $<span id="book-flight-price">0.00</span> / passenger</p>
+                <p><strong>Seats Available:</strong> <span id="book-flight-seats">0</span></p>
+            </div>
+
+            <form id="form-book">
+                <input type="hidden" id="book-flight-id">
+                
+                <div class="form-group mb-3">
+                    <label>Seat Number preference (Optional - leave blank for consecutive automatic seat allocation):</label>
+                    <input type="text" id="book-seat-preference" class="form-control" placeholder="e.g. 14F">
+                </div>
+
+                <div class="passenger-section">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h4>Passenger Information</h4>
+                        <button type="button" class="btn btn-secondary btn-sm" id="btn-add-passenger"><i class="fa-solid fa-plus"></i> Add Passenger</button>
+                    </div>
+                    
+                    <div id="passenger-inputs-container">
+                        <!-- Passenger detail templates injected here -->
+                    </div>
+                </div>
+
+                <div class="total-price-summary mt-4 p-3 glass">
+                    <h4>Total Bill: $<span id="book-total-price">0.00</span></h4>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-block mt-4">Confirm Reservation</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL 4: Admin Add/Edit Flight Modal -->
+    <div id="modal-admin-flight" class="modal hidden">
+        <div class="modal-content glass">
+            <span class="modal-close" id="close-admin-flight-modal">&times;</span>
+            <h2 class="modal-title" id="admin-flight-modal-title"><i class="fa-solid fa-plane"></i> Add Flight</h2>
+            <form id="form-admin-flight">
+                <input type="hidden" id="admin-flight-id">
+                <div class="form-row">
+                    <div class="form-group col-md-6">
+                        <label>Flight Number</label>
+                        <input type="text" id="admin-fl-number" class="form-control" required placeholder="e.g. AI-202">
+                    </div>
+                    <div class="form-group col-md-6">
+                        <label>Airline Name</label>
+                        <input type="text" id="admin-fl-airline" class="form-control" required placeholder="e.g. Emirates">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group col-md-6">
+                        <label>Origin City</label>
+                        <input type="text" id="admin-fl-source" class="form-control" required placeholder="e.g. Dubai">
+                    </div>
+                    <div class="form-group col-md-6">
+                        <label>Destination City</label>
+                        <input type="text" id="admin-fl-destination" class="form-control" required placeholder="e.g. New York">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group col-md-6">
+                        <label>Departure Date & Time</label>
+                        <input type="datetime-local" id="admin-fl-dept-time" class="form-control" required>
+                    </div>
+                    <div class="form-group col-md-6">
+                        <label>Arrival Date & Time</label>
+                        <input type="datetime-local" id="admin-fl-arr-time" class="form-control" required>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group col-md-6">
+                        <label>Total Seats Capacity</label>
+                        <input type="number" id="admin-fl-seats" class="form-control" required min="1" placeholder="e.g. 180">
+                    </div>
+                    <div class="form-group col-md-6">
+                        <label>Ticket Price ($)</label>
+                        <input type="number" step="0.01" id="admin-fl-price" class="form-control" required min="1" placeholder="e.g. 450.00">
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-primary btn-block mt-4" id="btn-admin-flight-submit">Save Flight</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL 5: Booking Details Modal (Dynamic) -->
+    <div id="modal-details" class="modal hidden">
+        <div class="modal-content glass">
+            <span class="modal-close" id="close-details-modal">&times;</span>
+            <h2 class="modal-title"><i class="fa-solid fa-address-card"></i> Booking Reservation Details</h2>
+            <div id="details-content">
+                <!-- Detailed tickets injected dynamically -->
+            </div>
+        </div>
+    </div>
+
+    <footer class="footer-bottom">
+        <div class="container text-center">
+            <p>&copy; 2026 FlyAir Airlines. All Rights Reserved. Professional Backend Framework Systems.</p>
+        </div>
+    </footer>
+
+    <!-- App JavaScript Logic -->
+    <script src="app.js"></script>
+</body>
+</html>

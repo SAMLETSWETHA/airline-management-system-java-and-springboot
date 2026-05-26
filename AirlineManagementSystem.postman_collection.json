@@ -1,0 +1,652 @@
+{
+	"info": {
+		"_postman_id": "8f8b8fb8-da71-4d16-95ff-4abcf5dfbc4d",
+		"name": "Airline Management System REST API",
+		"description": "Postman API Collection to test registration, login, flights search, ticket booking, seat allocation, profile modifications, and administrative views.",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"item": [
+		{
+			"name": "1. User APIs",
+			"item": [
+				{
+					"name": "Register User",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"username\": \"johndoe\",\n    \"password\": \"doe1234\",\n    \"email\": \"john.doe@example.com\",\n    \"phone\": \"+1-555-0199\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/users/register",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"users",
+								"register"
+							]
+						},
+						"description": "Registers a new customer account. Anyone can access this endpoint."
+					},
+					"response": []
+				},
+				{
+					"name": "Login User",
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "johndoe",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "doe1234",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/users/login",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"users",
+								"login"
+							]
+						},
+						"description": "Authenticates user using Basic Authentication and returns profile details."
+					},
+					"response": []
+				},
+				{
+					"name": "View Profile",
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "johndoe",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "doe1234",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/users/profile",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"users",
+								"profile"
+							]
+						},
+						"description": "Fetches the current logged in user's profile."
+					},
+					"response": []
+				},
+				{
+					"name": "Update Profile",
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "johndoe",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "doe1234",
+									"type": "string"
+								}
+							]
+						},
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"email\": \"john.newemail@example.com\",\n    \"phone\": \"+1-555-9999\",\n    \"password\": \"doe5678\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/users/profile",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"users",
+								"profile"
+							]
+						},
+						"description": "Updates profile details like email, phone, or password."
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "2. Flight APIs",
+			"item": [
+				{
+					"name": "View All Flights",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/flights/view-all",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"flights",
+								"view-all"
+							]
+						},
+						"description": "Lists all available flights in the system (Public endpoint)."
+					},
+					"response": []
+				},
+				{
+					"name": "Search Flights",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/flights/search?source=New York&destination=Mumbai",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"flights",
+								"search"
+							],
+							"query": [
+								{
+									"key": "source",
+									"value": "New York"
+								},
+								{
+									"key": "destination",
+									"value": "Mumbai"
+								}
+							]
+						},
+						"description": "Searches for flights based on origin and destination city names (Public endpoint)."
+					},
+					"response": []
+				},
+				{
+					"name": "Get Flight by ID",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/flights/1",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"flights",
+								"1"
+							]
+						},
+						"description": "Retrieves comprehensive schedule, seating, and pricing details of a single flight."
+					},
+					"response": []
+				},
+				{
+					"name": "Add Flight (Admin Only)",
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "admin",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "admin123",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"flightNumber\": \"LH-430\",\n    \"airline\": \"Lufthansa\",\n    \"source\": \"Frankfurt\",\n    \"destination\": \"Chicago\",\n    \"departureTime\": \"2026-06-15T10:45:00\",\n    \"arrivalTime\": \"2026-06-15T18:20:00\",\n    \"totalSeats\": 250,\n    \"price\": 720.50\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/flights",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"flights"
+							]
+						},
+						"description": "Adds a new flight schedule. Restricted to ROLE_ADMIN accounts."
+					},
+					"response": []
+				},
+				{
+					"name": "Update Flight (Admin Only)",
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "admin",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "admin123",
+									"type": "string"
+								}
+							]
+						},
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"flightNumber\": \"LH-430-REV\",\n    \"airline\": \"Lufthansa\",\n    \"source\": \"Frankfurt\",\n    \"destination\": \"Chicago\",\n    \"departureTime\": \"2026-06-15T11:30:00\",\n    \"arrivalTime\": \"2026-06-15T19:00:00\",\n    \"totalSeats\": 260,\n    \"price\": 750.00\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/flights/4",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"flights",
+								"4"
+							]
+						},
+						"description": "Updates flight timing, pricing, or seating configurations. Restricted to ROLE_ADMIN accounts."
+					},
+					"response": []
+				},
+				{
+					"name": "Delete Flight (Admin Only)",
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "admin",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "admin123",
+									"type": "string"
+								}
+							]
+						},
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/flights/4",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"flights",
+								"4"
+							]
+						},
+						"description": "Removes a flight from the schedules database. Restricted to ROLE_ADMIN accounts."
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "3. Booking APIs",
+			"item": [
+				{
+					"name": "Book Ticket",
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "user",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "user123",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"flightId\": 1,\n    \"passengers\": [\n        {\n            \"name\": \"Alice Doe\",\n            \"age\": 29,\n            \"gender\": \"Female\",\n            \"passportNumber\": \"US9876543\"\n        },\n        {\n            \"name\": \"Bob Doe\",\n            \"age\": 32,\n            \"gender\": \"Male\",\n            \"passportNumber\": \"US1234567\"\n        }\n    ],\n    \"seatNumber\": \"14F\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/bookings/book",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"bookings",
+								"book"
+							]
+						},
+						"description": "Allows a user to book flight tickets. Autogenerates booking ID, verifies capacity, allocates seat, and applies price calculations."
+					},
+					"response": []
+				},
+				{
+					"name": "View Booking History",
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "user",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "user123",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/bookings/history",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"bookings",
+								"history"
+							]
+						},
+						"description": "Fetches booking history specifically associated with the authenticated customer account."
+					},
+					"response": []
+				},
+				{
+					"name": "View Booking Details (Self or Admin)",
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "user",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "user123",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/bookings/{{bookingId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"bookings",
+								"{{bookingId}}"
+							]
+						},
+						"description": "Retrieves comprehensive booking ticket details. Access restricted to the owner of the ticket or a ROLE_ADMIN."
+					},
+					"response": []
+				},
+				{
+					"name": "Cancel Booking",
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "user",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "user123",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/bookings/cancel/{{bookingId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"bookings",
+								"cancel",
+								"{{bookingId}}"
+							]
+						},
+						"description": "Cancels a ticket booking. Returns seat allocations back to the flight capacity pool. Access restricted to the ticket owner or a ROLE_ADMIN."
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "4. Admin APIs",
+			"item": [
+				{
+					"name": "Admin Login",
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "admin",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "admin123",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/admin/login",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"admin",
+								"login"
+							]
+						},
+						"description": "Authenticates administrator using Basic Authentication and returns details."
+					},
+					"response": []
+				},
+				{
+					"name": "View All Bookings (Admin Only)",
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "admin",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "admin123",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/admin/bookings",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"admin",
+								"bookings"
+							]
+						},
+						"description": "Fetches every booking record across the entire platform. Restricted to ROLE_ADMIN accounts."
+					},
+					"response": []
+				},
+				{
+					"name": "View All Passengers (Admin Only)",
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "admin",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "admin123",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/admin/passengers",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"admin",
+								"passengers"
+							]
+						},
+						"description": "Fetches passenger profiles across all flight bookings in the database. Restricted to ROLE_ADMIN accounts."
+					},
+					"response": []
+				}
+			]
+		}
+	],
+	"event": [
+		{
+			"listen": "prerequest",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					""
+				]
+			}
+		},
+		{
+			"listen": "test",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					""
+				]
+			}
+		}
+	],
+	"variable": [
+		{
+			"key": "baseUrl",
+			"value": "http://localhost:8080",
+			"type": "string"
+		},
+		{
+			"key": "bookingId",
+			"value": "AL-XXXXXX",
+			"type": "string"
+		}
+	]
+}
